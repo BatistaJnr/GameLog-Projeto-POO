@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>GameLog — Social Gaming Diary &amp; Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tinos:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=3">
+</head>
+<body>
+  <!-- LETTERBOXD-STYLE TOP NAVBAR -->
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <a href="#perfil" class="lb-brand" data-nav-tab="profile">
+        <span class="lb-dots" aria-hidden="true">
+          <span class="dot dot-orange"></span>
+          <span class="dot dot-green"></span>
+          <span class="dot dot-blue"></span>
+        </span>
+        <span class="lb-wordmark">GameLog</span>
+      </a>
+
+      <nav class="top-links" aria-label="Navegação principal">
+        <button type="button" class="top-link is-active" data-tab="profile">PERFIL</button>
+        <button type="button" class="top-link" data-tab="catalog">JOGOS</button>
+        <button type="button" class="top-link" data-tab="backlog">BACKLOG</button>
+        <button type="button" class="top-link" data-tab="reviews">ANÁLISES</button>
+        <button type="button" class="top-link" data-tab="lists">LISTAS</button>
+        <button type="button" class="top-link" data-tab="diary">DIÁRIO</button>
+      </nav>
+
+      <div class="top-actions">
+        <span id="provider-badge" class="igdb-pill" title="Status da API IGDB/Twitch">IGDB</span>
+        <button type="button" id="btn-theme-toggle" class="btn-icon-subtle" aria-label="Alternar tema" title="Alternar claro/escuro">☀️</button>
+        <button type="button" id="btn-quick-log" class="btn-lb-log">+ LOG</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- PROFILE HEADER (Letterboxd style) -->
+    <section class="profile-banner" id="profile-banner">
+      <div class="profile-identity">
+        <div class="profile-avatar" aria-hidden="true">🎮</div>
+        <div>
+          <div class="profile-name-row">
+            <h1 class="profile-name">FabinhoGamer</h1>
+            <span class="profile-tag">POO • 2026</span>
+          </div>
+          <p class="profile-bio">Catálogo pessoal, backlog, análises e diário gamer</p>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="p-stat">
+          <span class="p-stat-num" id="stat-games">0</span>
+          <span class="p-stat-lbl">JOGOS</span>
+        </div>
+        <div class="p-stat">
+          <span class="p-stat-num" id="stat-backlog">0</span>
+          <span class="p-stat-lbl">BACKLOG</span>
+        </div>
+        <div class="p-stat">
+          <span class="p-stat-num" id="stat-reviews">0</span>
+          <span class="p-stat-lbl">ANÁLISES</span>
+        </div>
+        <div class="p-stat">
+          <span class="p-stat-num" id="stat-lists">0</span>
+          <span class="p-stat-lbl">LISTAS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: PERFIL (Letterboxd 2-column home) -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="lb-grid">
+        <div class="lb-main-col">
+          <div class="lb-section">
+            <div class="lb-sec-head">
+              <h2>JOGOS FAVORITOS</h2>
+              <button type="button" class="lb-more-link" data-tab-jump="lists">VER LISTAS</button>
+            </div>
+            <div id="profile-favorites" class="poster-row-4"></div>
+          </div>
+
+          <div class="lb-section">
+            <div class="lb-sec-head">
+              <h2>ATIVIDADE RECENTE</h2>
+              <button type="button" class="lb-more-link" data-tab-jump="reviews">TUDO</button>
+            </div>
+            <div id="profile-recent-activity" class="poster-row-4"></div>
+          </div>
+
+          <div class="lb-section">
+            <div class="lb-sec-head">
+              <h2>ANÁLISES RECENTES</h2>
+              <button type="button" class="lb-more-link" data-tab-jump="reviews">MAIS</button>
+            </div>
+            <div id="profile-recent-reviews" class="lb-reviews-feed"></div>
+          </div>
+        </div>
+
+        <aside class="lb-side-col">
+          <div class="lb-section">
+            <div class="lb-sec-head">
+              <h2>BACKLOG</h2>
+              <button type="button" class="lb-more-link" data-tab-jump="backlog" id="side-backlog-count">0</button>
+            </div>
+            <div id="side-backlog-strip" class="watchlist-strip"></div>
+          </div>
+
+          <div class="lb-section">
+            <div class="lb-sec-head">
+              <h2>DIÁRIO</h2>
+              <button type="button" class="lb-more-link" data-tab-jump="diary" id="side-diary-count">0</button>
+            </div>
+            <div id="side-diary-list" class="lb-diary-compact"></div>
+          </div>
+
+          <div class="lb-section">
+            <div class="lb-sec-head">
+              <h2>NOTAS</h2>
+              <span class="lb-more-link" id="side-ratings-count">0</span>
+            </div>
+            <div id="side-ratings-hist" class="ratings-hist"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB: JOGOS (CATÁLOGO + IGDB) -->
+    <section id="tab-catalog" class="tab-panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Catálogo de Jogos</h2>
+          <p class="muted">Busque na IGDB/Twitch, filtre sua biblioteca ou cadastre manualmente.</p>
+        </div>
+        <button type="button" id="btn-open-manual-game" class="btn-lb-log">+ Cadastrar Jogo</button>
+      </div>
+
+      <search class="search-bar-card">
+        <form id="form-search-games" class="search-form">
+          <div class="search-input-wrap">
+            <label for="search-query" class="visually-hidden">Buscar jogos por título</label>
+            <input type="search" id="search-query" name="q" placeholder="Buscar jogo (ex: Elden Ring, Hollow Knight, Zelda)..." autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="search-actions">
+            <button type="submit" class="btn btn-secondary">Filtrar Local</button>
+            <button type="button" id="btn-search-igdb" class="btn btn-lb-blue">Buscar na IGDB</button>
+          </div>
+        </form>
+      </search>
+
+      <div id="igdb-results-section" class="lb-section" hidden>
+        <div class="lb-sec-head">
+          <h2>RESULTADOS DA IGDB / TWITCH</h2>
+          <button type="button" id="btn-close-igdb" class="lb-more-link">LIMPAR</button>
+        </div>
+        <div id="igdb-results-grid" class="poster-grid"></div>
+      </div>
+
+      <div class="lb-section">
+        <div class="lb-sec-head">
+          <h2>BIBLIOTECA (<span id="local-games-count">0</span>)</h2>
+        </div>
+        <div id="local-games-grid" class="poster-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB: BACKLOG -->
+    <section id="tab-backlog" class="tab-panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Backlog</h2>
+          <p class="muted">Sua fila de jogos para jogar, em andamento ou zerados.</p>
+        </div>
+        <button type="button" id="btn-open-add-backlog" class="btn-lb-log">+ Adicionar</button>
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Filtrar backlog por status">
+        <button type="button" class="pill is-active" data-backlog-status="">Todos</button>
+        <button type="button" class="pill" data-backlog-status="WANT_TO_PLAY">Quero Jogar</button>
+        <button type="button" class="pill" data-backlog-status="PLAYING">Jogando</button>
+        <button type="button" class="pill" data-backlog-status="ON_HOLD">Em Pausa</button>
+        <button type="button" class="pill" data-backlog-status="COMPLETED">Zerado</button>
+        <button type="button" class="pill" data-backlog-status="DROPPED">Abandonado</button>
+      </div>
+
+      <div id="backlog-list" class="stack-list"></div>
+    </section>
+
+    <!-- TAB: ANÁLISES -->
+    <section id="tab-reviews" class="tab-panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Análises</h2>
+          <p class="muted">Suas resenhas e notas de 1 a 5 estrelas.</p>
+        </div>
+        <button type="button" id="btn-open-new-review" class="btn-lb-log">+ Nova Análise</button>
+      </div>
+      <div id="reviews-list" class="lb-reviews-feed"></div>
+    </section>
+
+    <!-- TAB: LISTAS -->
+    <section id="tab-lists" class="tab-panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Listas</h2>
+          <p class="muted">Coleções temáticas de jogos.</p>
+        </div>
+        <button type="button" id="btn-open-new-list" class="btn-lb-log">+ Nova Lista</button>
+      </div>
+      <div id="lists-container" class="lists-grid"></div>
+    </section>
+
+    <!-- TAB: DIÁRIO -->
+    <section id="tab-diary" class="tab-panel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Diário</h2>
+          <p class="muted">Registro cronológico de sessões, análises e mudanças de status.</p>
+        </div>
+        <button type="button" id="btn-open-log-session" class="btn-lb-log">+ Registrar Sessão</button>
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Filtrar diário por evento">
+        <button type="button" class="pill is-active" data-diary-type="">Todos</button>
+        <button type="button" class="pill" data-diary-type="PLAY_SESSION">Sessões</button>
+        <button type="button" class="pill" data-diary-type="ADDED_TO_BACKLOG">Backlog</button>
+        <button type="button" class="pill" data-diary-type="STATUS_CHANGED">Status</button>
+        <button type="button" class="pill" data-diary-type="REVIEWED">Análises</button>
+        <button type="button" class="pill" data-diary-type="ADDED_TO_LIST">Listas</button>
+      </div>
+
+      <div id="diary-timeline" class="stack-list"></div>
+    </section>
+  </main>
+
+  <div id="status-banner" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- DIALOGS -->
+  <dialog id="dialog-game-detail" closedby="any" aria-labelledby="detail-title">
+    <div class="detail-modal">
+      <div class="dialog-header">
+        <h1 id="detail-title">Detalhes</h1>
+        <button type="button" class="btn-icon" data-close-dialog="dialog-game-detail" aria-label="Fechar">✕</button>
+      </div>
+      <div class="detail-body">
+        <div id="detail-cover-wrap" class="detail-cover-wrap"></div>
+        <div class="detail-info">
+          <div id="detail-meta" class="badge-row"></div>
+          <p id="detail-platforms" class="muted"></p>
+          <p id="detail-summary" class="detail-summary"></p>
+          <div id="detail-actions" class="detail-actions"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-manual-game" closedby="any" aria-labelledby="dialog-manual-game-title">
+    <form id="form-manual-game" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="dialog-manual-game-title">Cadastrar Jogo</h1>
+        <button type="button" class="btn-icon" data-close-dialog="dialog-manual-game" aria-label="Fechar">✕</button>
+      </div>
+      <div class="field">
+        <label for="manual-title">Título *</label>
+        <input type="text" id="manual-title" name="title" required autofocus>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="manual-year">Ano</label>
+          <input type="number" id="manual-year" name="releaseYear" min="1970" max="2035">
+        </div>
+        <div class="field">
+          <label for="manual-cover">URL da capa</label>
+          <input type="url" id="manual-cover" name="coverUrl" placeholder="https://...">
+        </div>
+      </div>
+      <div class="field">
+        <label for="manual-genres">Gêneros</label>
+        <input type="text" id="manual-genres" name="genres" placeholder="RPG, Ação, Indie">
+      </div>
+      <div class="field">
+        <label for="manual-platforms">Plataformas</label>
+        <input type="text" id="manual-platforms" name="platforms" placeholder="PC, PS5, Switch">
+      </div>
+      <div class="field">
+        <label for="manual-summary">Sinopse</label>
+        <textarea id="manual-summary" name="summary" rows="3"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-manual-game">Cancelar</button>
+        <button type="submit" class="btn-lb-log">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-backlog" closedby="any" aria-labelledby="dialog-backlog-title">
+    <form id="form-backlog" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="dialog-backlog-title">Backlog</h1>
+        <button type="button" class="btn-icon" data-close-dialog="dialog-backlog" aria-label="Fechar">✕</button>
+      </div>
+      <input type="hidden" id="backlog-item-id" name="id">
+      <div class="field" id="backlog-game-select-wrap">
+        <label for="backlog-game-id">Jogo *</label>
+        <select id="backlog-game-id" name="gameId" required autofocus></select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="backlog-status">Status</label>
+          <select id="backlog-status" name="status">
+            <option value="WANT_TO_PLAY">Quero Jogar</option>
+            <option value="PLAYING">Jogando</option>
+            <option value="ON_HOLD">Em Pausa</option>
+            <option value="COMPLETED">Zerado</option>
+            <option value="DROPPED">Abandonado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="backlog-priority">Prioridade</label>
+          <select id="backlog-priority" name="priority">
+            <option value="LOW">Baixa</option>
+            <option value="MEDIUM" selected>Média</option>
+            <option value="HIGH">Alta</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="backlog-notes">Anotações</label>
+        <textarea id="backlog-notes" name="notes" rows="3"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-backlog">Cancelar</button>
+        <button type="submit" class="btn-lb-log">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-review" closedby="any" aria-labelledby="dialog-review-title">
+    <form id="form-review" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="dialog-review-title">Nova Análise</h1>
+        <button type="button" class="btn-icon" data-close-dialog="dialog-review" aria-label="Fechar">✕</button>
+      </div>
+      <input type="hidden" id="review-id" name="id">
+      <div class="field" id="review-game-select-wrap">
+        <label for="review-game-id">Jogo *</label>
+        <select id="review-game-id" name="gameId" required autofocus></select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="review-rating">Nota *</label>
+          <select id="review-rating" name="rating" required>
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★☆ (4)</option>
+            <option value="3">★★★☆☆ (3)</option>
+            <option value="2">★★☆☆☆ (2)</option>
+            <option value="1">★☆☆☆☆ (1)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="review-platform">Plataforma</label>
+          <input type="text" id="review-platform" name="playedPlatform" placeholder="PC, PS5">
+        </div>
+      </div>
+      <div class="field">
+        <label for="review-headline">Título da análise</label>
+        <input type="text" id="review-headline" name="headline" maxlength="150">
+      </div>
+      <div class="field">
+        <label for="review-content">Comentário</label>
+        <textarea id="review-content" name="content" rows="4" maxlength="3000"></textarea>
+      </div>
+      <div class="field-checkbox">
+        <input type="checkbox" id="review-recommended" name="recommended" checked>
+        <label for="review-recommended">Recomendo este jogo</label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-review">Cancelar</button>
+        <button type="submit" class="btn-lb-log">Publicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-list" closedby="any" aria-labelledby="dialog-list-title">
+    <form id="form-list" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="dialog-list-title">Nova Lista</h1>
+        <button type="button" class="btn-icon" data-close-dialog="dialog-list" aria-label="Fechar">✕</button>
+      </div>
+      <input type="hidden" id="list-id" name="id">
+      <div class="field">
+        <label for="list-name">Nome *</label>
+        <input type="text" id="list-name" name="name" required maxlength="120" autofocus>
+      </div>
+      <div class="field">
+        <label for="list-description">Descrição</label>
+        <textarea id="list-description" name="description" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-list">Cancelar</button>
+        <button type="submit" class="btn-lb-log">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-add-to-list" closedby="any" aria-labelledby="dialog-add-to-list-title">
+    <form id="form-add-to-list" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="dialog-add-to-list-title">Adicionar Jogo à Lista</h1>
+        <button type="button" class="btn-icon" data-close-dialog="dialog-add-to-list" aria-label="Fechar">✕</button>
+      </div>
+      <input type="hidden" id="add-to-list-id" name="listId">
+      <div class="field">
+        <label for="add-to-list-game-id">Jogo *</label>
+        <select id="add-to-list-game-id" name="gameId" required autofocus></select>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-add-to-list">Cancelar</button>
+        <button type="submit" class="btn-lb-log">Adicionar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-session" closedby="any" aria-labelledby="dialog-session-title">
+    <form id="form-session" class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="dialog-session-title">Registrar Sessão (+ LOG)</h1>
+        <button type="button" class="btn-icon" data-close-dialog="dialog-session" aria-label="Fechar">✕</button>
+      </div>
+      <div class="field">
+        <label for="session-game-id">Jogo *</label>
+        <select id="session-game-id" name="gameId" required autofocus></select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="session-hours">Horas jogadas</label>
+          <input type="number" id="session-hours" name="hoursPlayed" step="0.5" min="0.5" placeholder="2.5">
+        </div>
+        <div class="field">
+          <label for="session-date">Data e hora</label>
+          <input type="datetime-local" id="session-date" name="occurredAt">
+        </div>
+      </div>
+      <div class="field">
+        <label for="session-description">Notas da sessão</label>
+        <textarea id="session-description" name="description" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-session">Cancelar</button>
+        <button type="submit" class="btn-lb-log">Registrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js?v=3" type="module"></script>
+</body>
+</html>
